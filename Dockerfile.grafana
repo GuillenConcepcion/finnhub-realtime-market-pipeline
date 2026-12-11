@@ -1,0 +1,4 @@
+FROM grafana/grafana:11.3.0
+
+# Pin Infinity < 3.11.2 for Grafana 11.3 SystemJS compatibility (no react/jsx-runtime)
+RUN grafana cli plugins install yesoreyeram-infinity-datasource 3.7.1

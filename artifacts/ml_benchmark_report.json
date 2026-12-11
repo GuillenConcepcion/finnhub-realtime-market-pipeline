@@ -1,0 +1,63 @@
+{
+  "generated_at_utc": "2026-12-11T15:47:16.630802+00:00",
+  "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "BINANCE:BTCUSDT",
+    "BINANCE:ETHUSDT"
+  ],
+  "train_rows": 1596,
+  "test_rows": 534,
+  "test_positive_bursts": 205,
+  "anomaly_benchmark": {
+    "zscore_baseline": {
+      "precision": 0.7407,
+      "recall": 0.0976,
+      "f1": 0.1724,
+      "pr_auc": 0.3896,
+      "confusion_matrix": {
+        "tp": 20,
+        "fp": 7,
+        "tn": 322,
+        "fn": 185
+      }
+    },
+    "isolation_forest": {
+      "precision": 0.875,
+      "recall": 0.922,
+      "f1": 0.8979,
+      "pr_auc": 0.9579,
+      "confusion_matrix": {
+        "tp": 189,
+        "fp": 27,
+        "tn": 302,
+        "fn": 16
+      }
+    }
+  },
+  "volatility_forecasting": {
+    "walk_forward_cv_rmse": {
+      "Ridge": 0.007784,
+      "HistGradientBoostingRegressor": 0.00785
+    },
+    "selected_model": "Ridge",
+    "cqr_95_margin": 0.01482,
+    "cqr_95_margin_bps": 148.2,
+    "baseline_ewma_persistence": {
+      "rmse": 0.01135,
+      "mae": 0.009038,
+      "qlike": 178.7655
+    },
+    "ml_model": {
+      "rmse": 0.008364,
+      "mae": 0.006556,
+      "qlike": 1.2147
+    }
+  },
+  "regime_thresholds": {
+    "low_q33": 0.01053302756612011,
+    "high_q66": 0.015113944504450465
+  }
+}

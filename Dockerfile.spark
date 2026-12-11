@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1.7
+FROM python:3.12-slim-bookworm
+
+COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /bin/uv
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openjdk-17-jre-headless procps && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --system sparkuser && \
+    useradd --system --create-home --gid sparkuser sparkuser
+
+WORKDIR /app
+ENV UV_COMPILE_BYTECODE=0 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH" \
+    JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64" \
+    PYTHONUNBUFFERED=1
+
+COPY pyproject.toml README.md ./
+
+RUN uv venv /app/.venv && \
+    uv pip install --python /app/.venv/bin/python --no-cache \
+      "pyspark>=3.5.3,<4.0.0" \
+      "cassandra-driver>=3.29.2" \
+      "pyasyncore>=1.0.4" \
+      "pydantic>=2.9.2" \
+      "pydantic-settings>=2.6.0" \
+      "prometheus-client>=0.21.0" \
+      "structlog>=24.4.0"
+
+RUN mkdir -p /opt/spark-jars /tmp/ivy-cache /tmp/finnhub-pipeline/checkpoints && \
+    python -c "import pyspark; from pyspark.sql import SparkSession; v = pyspark.__version__; s = SparkSession.builder.master('local[1]').config('spark.jars.ivy', '/tmp/ivy-cache').config('spark.jars.packages', f'org.apache.spark:spark-sql-kafka-0-10_2.12:{v}').getOrCreate(); s.stop()" && \
+    cp /tmp/ivy-cache/jars/*.jar /opt/spark-jars/ && \
+    rm -rf /tmp/ivy-cache
+
+COPY src/ ./src/
+
+RUN uv pip install --python /app/.venv/bin/python --no-cache --no-deps . && \
+    chown -R sparkuser:sparkuser /tmp/finnhub-pipeline
+
+USER sparkuser
+
+CMD ["python", "-m", "src.processing.spark_streaming_job"]

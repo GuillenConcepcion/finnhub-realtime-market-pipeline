@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pipeline-config
+  namespace: finnhub-pipeline
+data:
+  INGESTION_MODE: "auto"
+  FINNHUB_WS_URL: "wss://ws.finnhub.io"
+  SYMBOLS: "AAPL,MSFT,NVDA,AMZN,BINANCE:BTCUSDT,BINANCE:ETHUSDT"
+  SIMULATOR_TICK_INTERVAL_SEC: "0.25"
+  PRODUCER_METRICS_PORT: "8000"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka-0.kafka-headless.finnhub-pipeline.svc.cluster.local:9092"
+  KAFKA_TOPIC_RAW: "market.trades.raw"
+  KAFKA_TOPIC_DLQ: "market.trades.dlq"
+  KAFKA_TOPIC_CANDLES: "market.candles.1m"
+  SPARK_APP_NAME: "FinnhubMarketStreamProcessor"
+  SPARK_MASTER: "local[*]"
+  SPARK_CHECKPOINT_DIR: "/tmp/finnhub-pipeline/checkpoints"
+  SPARK_WATERMARK_DELAY: "10 seconds"
+  SPARK_TRIGGER_INTERVAL: "5 seconds"
+  SPARK_MAX_OFFSETS_PER_TRIGGER: "5000"
+  SPARK_METRICS_PORT: "8001"
+  ANOMALY_ZSCORE_THRESHOLD: "2.5"
+  CASSANDRA_HOSTS: "cassandra-0.cassandra-headless.finnhub-pipeline.svc.cluster.local"
+  CASSANDRA_PORT: "9042"
+  CASSANDRA_KEYSPACE: "market_data"
+  CASSANDRA_REPLICATION_FACTOR: "1"
+  SERVING_API_HOST: "0.0.0.0"
+  SERVING_API_PORT: "8080"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "json"

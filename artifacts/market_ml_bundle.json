@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-11T12:24:05.594000+00:00",
+  "symbols": [
+    "AAPL",
+    "NVDA"
+  ],
+  "train_rows": 262,
+  "test_rows": 88,
+  "test_positive_bursts": 35,
+  "anomaly_benchmark": {
+    "zscore_baseline": {
+      "precision": 0.7143,
+      "recall": 0.1429,
+      "f1": 0.2381,
+      "pr_auc": 0.4126,
+      "confusion_matrix": {
+        "tp": 5,
+        "fp": 2,
+        "tn": 51,
+        "fn": 30
+      }
+    },
+    "isolation_forest": {
+      "precision": 0.9706,
+      "recall": 0.9429,
+      "f1": 0.9565,
+      "pr_auc": 0.9893,
+      "confusion_matrix": {
+        "tp": 33,
+        "fp": 1,
+        "tn": 52,
+        "fn": 2
+      }
+    }
+  },
+  "volatility_forecasting": {
+    "walk_forward_cv_rmse": {
+      "Ridge": 0.008265,
+      "HistGradientBoostingRegressor": 0.00885
+    },
+    "selected_model": "Ridge",
+    "baseline_ewma_persistence": {
+      "rmse": 0.010604,
+      "mae": 0.008561,
+      "qlike": 339.2511
+    },
+    "ml_model": {
+      "rmse": 0.00771,
+      "mae": 0.005787,
+      "qlike": 0.9382
+    }
+  },
+  "regime_thresholds": {
+    "low_q33": 0.011458271722699564,
+    "high_q66": 0.0155478785178732
+  }
+}

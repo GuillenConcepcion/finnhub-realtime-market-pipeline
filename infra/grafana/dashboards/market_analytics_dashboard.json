@@ -1,0 +1,341 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": ["sli"],
+      "targetBlank": false,
+      "title": "Pipeline SLIs & Ops",
+      "type": "dashboards"
+    }
+  ],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      },
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "finnhub_last_trade_price{symbol=\"$symbol\"}",
+          "legendFormat": "Last Price",
+          "refId": "A"
+        }
+      ],
+      "title": "$symbol — Latest Trade Price",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "decimals": 2
+        }
+      },
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "sum(rate(finnhub_trades_ingested_total{symbol=\"$symbol\"}[1m]))",
+          "legendFormat": "Ticks/sec",
+          "refId": "A"
+        }
+      ],
+      "title": "$symbol — Ingestion Rate (ticks/sec)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["count"] } },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "z_score", "text": "Z-Score", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "anomalies",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/anomalies/${symbol:percentencode}?limit=50",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — Recent Z-Score Anomalies (Count)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        }
+      },
+      "gridPos": { "h": 10, "w": 14, "x": 0, "y": 4 },
+      "id": 4,
+      "options": {
+        "candleStyle": "candles",
+        "colorStrategy": "open-close",
+        "colors": { "down": "#F2495C", "up": "#73BF69" },
+        "fields": {
+          "close": "Close",
+          "high": "High",
+          "low": "Low",
+          "open": "Open",
+          "time": "Time",
+          "volume": "Volume"
+        },
+        "includeAllFields": false,
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "mode": "candles+volume"
+      },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "window_start", "text": "Time", "type": "timestamp" },
+            { "selector": "open_price", "text": "Open", "type": "number" },
+            { "selector": "high_price", "text": "High", "type": "number" },
+            { "selector": "low_price", "text": "Low", "type": "number" },
+            { "selector": "close_price", "text": "Close", "type": "number" },
+            { "selector": "total_volume", "text": "Volume", "type": "number" }
+          ],
+          "format": "timeseries",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "candles",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ohlcv/${symbol:percentencode}?limit=60",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — 1-Minute OHLCV Candlesticks (Cassandra)",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [{ "desc": false, "field": "Time" }]
+          }
+        }
+      ],
+      "type": "candlestick"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "custom": { "lineWidth": 2, "fillOpacity": 6 }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "VWAP" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } },
+              { "id": "custom.lineStyle", "value": { "dash": [6, 4], "fill": "dash" } }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 10, "w": 10, "x": 14, "y": 4 },
+      "id": 5,
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "min", "max"] }
+      },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "window_start", "text": "Time", "type": "timestamp" },
+            { "selector": "close_price", "text": "Close", "type": "number" },
+            { "selector": "vwap", "text": "VWAP", "type": "number" },
+            { "selector": "high_price", "text": "High", "type": "number" },
+            { "selector": "low_price", "text": "Low", "type": "number" }
+          ],
+          "format": "timeseries",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "candles",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ohlcv/${symbol:percentencode}?limit=60",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — Close vs VWAP & Range (1m)",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [{ "desc": false, "field": "Time" }]
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "severity" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "HIGH": { "color": "red", "index": 0 },
+                      "LOW": { "color": "yellow", "index": 2 },
+                      "MEDIUM": { "color": "orange", "index": 1 }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "z_score" },
+            "properties": [{ "id": "decimals", "value": 2 }]
+          }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 14 },
+      "id": 6,
+      "targets": [
+        {
+          "columns": [
+            { "selector": "detected_at", "text": "detected_at", "type": "string" },
+            { "selector": "symbol", "text": "symbol", "type": "string" },
+            { "selector": "severity", "text": "severity", "type": "string" },
+            { "selector": "z_score", "text": "z_score", "type": "number" },
+            { "selector": "price", "text": "price", "type": "number" },
+            { "selector": "baseline_vwap", "text": "baseline_vwap", "type": "number" },
+            { "selector": "price_stddev", "text": "price_stddev", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "anomalies",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/anomalies/${symbol:percentencode}?limit=50",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — Statistical Z-Score Price Anomalies",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 4
+        }
+      },
+      "gridPos": { "h": 8, "w": 10, "x": 14, "y": 14 },
+      "id": 7,
+      "targets": [
+        {
+          "columns": [
+            { "selector": "event_time", "text": "event_time", "type": "string" },
+            { "selector": "price", "text": "price", "type": "number" },
+            { "selector": "volume", "text": "volume", "type": "number" },
+            { "selector": "source", "text": "source", "type": "string" },
+            { "selector": "trade_id", "text": "trade_id", "type": "string" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "trades",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/trades/${symbol:percentencode}?limit=25",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — Latest Normalized Ticks (Cassandra)",
+      "type": "table"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["finnhub", "finnhub-analytics", "ohlcv", "vwap", "anomalies"],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "AAPL",
+          "value": "AAPL"
+        },
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "definition": "label_values(finnhub_last_trade_price, symbol)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Symbol",
+        "multi": false,
+        "name": "symbol",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values(finnhub_last_trade_price, symbol)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "utc",
+  "title": "Finnhub Market Analytics — OHLCV, VWAP & Anomalies",
+  "uid": "finnhub-market-analytics",
+  "version": 1
+}

@@ -1,0 +1,244 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "multivariate_diagnostics.kmo_overall", "text": "KMO", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Odysseus KMO Adequacy (>=0.80 Meritorious)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 2, "unit": "percent" } },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "multivariate_diagnostics.mahalanobis.outliers_pct", "text": "Mahalanobis %", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Mahalanobis Outliers (alpha=0.001)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "multivariate_diagnostics.box_m.p_value", "text": "Box's M p-val", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Box's M Covariance Homogeneity (p<0.05)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 2 } },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "columns": [
+            { "selector": "multivariate_diagnostics.mardia.kurtosis_b2p", "text": "Mardia b2p", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Mardia Multivariate Kurtosis (b2p)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 5 },
+              { "color": "red", "value": 10 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 4 },
+      "id": 5,
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit/vif",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Multicollinearity Audit — Variance Inflation Factor (VIF)",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 8, "w": 14, "x": 10, "y": 4 },
+      "id": 6,
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "descriptive_statistics",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Univariate 10-Step Descriptive & Skewness Audit",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "id": 7,
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "inferential_analysis.train_test_drift",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Train vs Test Drift Audit (Adaptive PSI, KS 2-Sample, Wasserstein W1)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "id": 8,
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "conformal_cqr_sweep",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit/sensitivity",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Sensitivity Sweep — Conformalized Quantile Regression (CQR)",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 20 },
+      "id": 9,
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "iforest_contamination_sweep",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit/sensitivity",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Sensitivity Sweep — Isolation Forest Contamination",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 20 },
+      "id": 10,
+      "targets": [
+        {
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "psi_shock_sweep",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/audit/sensitivity",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "Sensitivity Sweep — PSI Power Curve under Volatility Shocks",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["finnhub", "odysseus", "statistics", "sensitivity", "vif"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "utc",
+  "title": "Finnhub Odysseus Audit — Inferential, VIF, Drift & Sensitivity",
+  "uid": "finnhub-odysseus-audit",
+  "version": 1
+}

@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finnhub-producer
+  namespace: finnhub-pipeline
+  labels:
+    app: finnhub-producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finnhub-producer
+  template:
+    metadata:
+      labels:
+        app: finnhub-producer
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: finnhub-producer
+          image: ghcr.io/guillenconcepcion/finnhub-pipeline-app:latest
+          command: ["python", "-m", "src.ingestion.finnhub_producer"]
+          ports:
+            - containerPort: 8000
+              name: metrics
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+            - secretRef:
+                name: finnhub-secrets
+                optional: true
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: finnhub-producer
+  namespace: finnhub-pipeline
+spec:
+  selector:
+    app: finnhub-producer
+  ports:
+    - name: metrics
+      port: 8000
+      targetPort: 8000

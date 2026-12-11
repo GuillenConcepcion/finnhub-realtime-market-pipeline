@@ -1,0 +1,192 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 4, "unit": "none" } },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "ml_anomaly_benchmark_pr_auc{detector=\"isolation_forest\"}",
+          "legendFormat": "Isolation Forest PR-AUC",
+          "refId": "A"
+        }
+      ],
+      "title": "Isolation Forest PR-AUC (Test)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 4, "unit": "none" } },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "ml_anomaly_benchmark_pr_auc{detector=\"zscore\"}",
+          "legendFormat": "Z-Score Baseline PR-AUC",
+          "refId": "A"
+        }
+      ],
+      "title": "Z-Score Baseline PR-AUC (Test)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 6, "unit": "none" } },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "ml_volatility_benchmark_rmse{model=\"ml_model\"}",
+          "legendFormat": "ML Volatility RMSE",
+          "refId": "A"
+        }
+      ],
+      "title": "ML Volatility Model RMSE (Test)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 6, "unit": "none" } },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "id": 4,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "ml_volatility_benchmark_rmse{model=\"baseline_ewma\"}",
+          "legendFormat": "EWMA Baseline RMSE",
+          "refId": "A"
+        }
+      ],
+      "title": "EWMA Persistence Baseline RMSE",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 6, "custom": { "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 4 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "ml_predicted_volatility_5m{symbol=\"$symbol\"}",
+          "legendFormat": "Predicted 5m Vol",
+          "refId": "A"
+        }
+      ],
+      "title": "$symbol — Predicted 5m Forward Volatility",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 4, "custom": { "lineWidth": 2 } } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 4 },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "ml_anomaly_score{symbol=\"$symbol\"}",
+          "legendFormat": "IForest Anomaly Score",
+          "refId": "A"
+        }
+      ],
+      "title": "$symbol — Isolation Forest Anomaly Score",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 2.0 },
+              { "color": "red", "value": 3.0 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 4 },
+      "id": 7,
+      "targets": [
+        {
+          "expr": "ml_feature_psi_drift{symbol=\"$symbol\"}",
+          "legendFormat": "Feature Drift |Z|",
+          "refId": "A"
+        }
+      ],
+      "title": "$symbol — Online Feature Drift Magnitude",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "yesoreyeram-infinity-datasource", "uid": "market-serving-api" },
+      "fieldConfig": { "defaults": { "decimals": 4 } },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 12 },
+      "id": 8,
+      "targets": [
+        {
+          "columns": [
+            { "selector": "window_start", "text": "window_start", "type": "string" },
+            { "selector": "market_regime", "text": "market_regime", "type": "string" },
+            { "selector": "predicted_vol_bps", "text": "predicted_vol_bps", "type": "number" },
+            { "selector": "realized_vol_5m", "text": "realized_vol_5m", "type": "number" },
+            { "selector": "ml_anomaly_score", "text": "ml_anomaly_score", "type": "number" },
+            { "selector": "is_ml_anomaly", "text": "is_ml_anomaly", "type": "string" },
+            { "selector": "zscore_baseline_score", "text": "zscore_baseline_score", "type": "number" }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "history",
+          "source": "url",
+          "type": "json",
+          "url": "http://serving-api:8080/api/v1/ml/predict/${symbol:percentencode}?limit=20",
+          "url_options": { "method": "GET" }
+        }
+      ],
+      "title": "$symbol — Live ML Volatility Forecast, Regime & Anomaly Scoring",
+      "type": "table"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["finnhub", "ml", "mlops", "volatility", "drift"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "AAPL", "value": "AAPL" },
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "definition": "label_values(finnhub_last_trade_price, symbol)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Symbol",
+        "multi": false,
+        "name": "symbol",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values(finnhub_last_trade_price, symbol)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "utc",
+  "title": "Finnhub ML Models — Volatility, Regimes & Drift",
+  "uid": "finnhub-market-ml",
+  "version": 1
+}

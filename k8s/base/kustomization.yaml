@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: finnhub-pipeline
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - kafka-statefulset.yaml
+  - cassandra-statefulset.yaml
+  - producer-deployment.yaml
+  - spark-streaming-deployment.yaml
+  - serving-api-deployment.yaml
+  - monitoring.yaml
